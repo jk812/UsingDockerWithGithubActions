@@ -1,0 +1,29 @@
+name: Deploy pages
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy: # a free machine-readable name for this job
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo content
+        uses: actions/checkout@v2
+      - name: Prepare build environment
+        run: |
+          mkdir -p build
+          touch build/.nojekyll
+      - name: Run pandoc
+        uses: docker://pandoc/core:2.12 # always specify the version
+        with:
+          args: >- # multi-line argumentß
+            --standalone
+            --output=build/index.html
+            README.md
+      - name: Deploy on github pages #use 3rd party plugin to upload the content
+        uses: JamesIves/github-pages-deploy-actions@4.1.0
+        with:
+          branch: gh-pages
+          folder: build
